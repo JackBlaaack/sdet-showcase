@@ -38,11 +38,15 @@ test.describe(
       loginPage,
       header,
     }) => {
-      await test.step('Open the login page and submit valid credentials', async () => {
-        await loginPage.navigate();
-        await loginPage.logIn(shop.customer.email, shop.customer.password);
-      });
+      // Arrange: the customer is seeded by the fixture, the login page is open
+      await test.step('Open the login page', () => loginPage.navigate());
 
+      // Act
+      await test.step('Submit valid credentials', () =>
+        loginPage.logIn(shop.customer.email, shop.customer.password),
+      );
+
+      // Assert
       await test.step('The header shows the logged-in customer', async () => {
         await expect(
           header.userEmail,
@@ -57,10 +61,21 @@ test.describe(
 `shop` (customer, token, product, coupon) is prepared through the API by the
 fixture; the page objects `loginPage` and `header` come from `ui.fixture.ts`.
 
+**Arrange, Act, Assert**: every test follows this order, marked with
+`// Arrange`, `// Act`, `// Assert`.
+
+- **Arrange**: state from the API fixture, plus opening the page under test
+  (`navigate()`). Nothing the test checks happens here.
+- **Act**: the user actions under test (fill, click) and nothing else, no `expect`.
+  Each action goes in its own `test.step()`.
+- **Assert**: every `expect`, as web-first assertions on locators. No click,
+  fill or navigation here: a check that needs one gets its action in Act.
+
 **REQUIRED type tag:** every UI test must have `@acceptance` OR `@e2e`.
 
-**`test.step()`** for every logical phase of a multi-step scenario — steps show
-up in Allure/HTML reports and make failures self-explanatory.
+**`test.step()`** for every action in Act and every group of checks in Assert of
+a multi-step scenario — steps show up in Allure/HTML reports and make failures
+self-explanatory.
 
 ## Page Object Model
 

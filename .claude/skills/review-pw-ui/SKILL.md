@@ -90,7 +90,8 @@ echo "$FILES" | grep -P '[^\x00-\x7F]'
 ## Structure
 
 - [ ] `test.describe` groups by feature/page
-- [ ] `test.step()` wraps logical phases of multi-step scenarios
+- [ ] Arrange, Act, Assert in this order, marked with `// Arrange`, `// Act`, `// Assert`: no `expect` in Act, no click, fill or navigation in Assert
+- [ ] `test.step()` wraps each action in Act and each group of checks in Assert of multi-step scenarios
 - [ ] `test.skip()` only for feature flags; `test.fixme()` for known bugs
 - [ ] Tags per project taxonomy: `@ui`, `@acceptance`|`@e2e`, `@smoke`|`@regression`, `@{feature}`, `@allure.label.layer:ui`
 - [ ] One behavior per test

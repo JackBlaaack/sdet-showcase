@@ -76,7 +76,8 @@ If you need more patterns than the neighbours give, read
 **Structure and lifecycle**
 - Reading `response.data` on an error response (or `response.error` on a success) throws by design — assert the status first
 - Eventually-consistent state → `expect.poll` / retrying assertion, never fixed sleeps
-- `test.step()` wraps logical phases of multi-call scenarios (feeds the Allure and HTML reports)
+- Every test is Arrange, Act, Assert in this order, marked with `// Arrange`, `// Act`, `// Assert`: Arrange has the fixture, payload and expected value; Act has only the calls under test (no `expect`); Assert has every `expect` and makes no request, so a check that needs one (stock after an order) gets its call in Act
+- `test.step()` wraps each call in Act and each group of checks in Assert of multi-call scenarios (feeds the Allure and HTML reports)
 - Each test independent, parallel-safe (`fullyParallel: true`)
 
 **Hygiene**
@@ -127,20 +128,26 @@ test.describe(
     test('Order with a percent coupon is discounted and reserves stock', async ({
       shop,
     }) => {
+      // Arrange: the customer, product and coupon come from the fixture
       const { api, customer, product, coupon } = shop;
+      const orderRequest = {
+        items: [{ productId: product.id, quantity: 2 }],
+        couponCode: coupon.code,
+      };
 
-      const order = await test.step('Create an order of 2 items with the coupon', async () => {
-        const response = await api.createOrder(customer.token, {
-          items: [{ productId: product.id, quantity: 2 }],
-          couponCode: coupon.code,
-        });
-        expect(response.status, response.text).toBe(http.HTTP_STATUS_CREATED);
-        return response.data;
-      });
+      // Act
+      const orderResponse = await test.step(
+        'Create an order of 2 items with the coupon',
+        () => api.createOrder(customer.token, orderRequest),
+      );
 
-      await test.step('Response matches the Order contract', async () => {
+      // Assert
+      await test.step('Order is created and matches the Order contract', async () => {
+        expect(orderResponse.status, orderResponse.text).toBe(
+          http.HTTP_STATUS_CREATED,
+        );
         expect(
-          validateOrder(order),
+          validateOrder(orderResponse.data),
           JSON.stringify(validateOrder.errors, null, 2),
         ).toBe(true);
       });
@@ -157,12 +164,16 @@ export const validateApiError = schemaValidator('ApiError');
 
 // spec
 test('Order with a quantity above the limit is rejected', async ({ shop }) => {
+  // Arrange
   const { api, customer, product } = shop;
-
-  const response = await api.createOrder(customer.token, {
+  const orderRequest = {
     items: [{ productId: product.id, quantity: 100 }], // spec: quantity maximum 99
-  });
+  };
 
+  // Act
+  const response = await api.createOrder(customer.token, orderRequest);
+
+  // Assert
   expect(response.status, response.text).toBe(http.HTTP_STATUS_BAD_REQUEST);
   expect(
     validateApiError(response.error),

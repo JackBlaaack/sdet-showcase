@@ -22,47 +22,55 @@ test.describe(
     test('Order with a percent coupon is discounted and reserves stock', async ({
       shop,
     }) => {
+      // Arrange: the customer, product and coupon come from the fixture
       const { api, customer, product, coupon } = shop;
-
-      const order = await test.step('Create an order of 2 items with the coupon', async () => {
-        const response = await api.createOrder(
-          customer.token,
-          orderProvider.getData('DEFAULT_ORDER_CREATE', {
-            productId: product.id,
-            couponCode: coupon.code,
-          }),
-        );
-        expect(response.status, response.text).toBe(http.HTTP_STATUS_CREATED);
-        return response.data;
+      const orderRequest = orderProvider.getData('DEFAULT_ORDER_CREATE', {
+        productId: product.id,
+        couponCode: coupon.code,
       });
+      const expectedOrder = orderExpectedProvider.getData(
+        'DEFAULT_ORDER_CREATE',
+        {
+          userId: customer.id,
+          productId: product.id,
+          couponCode: coupon.code,
+        },
+      );
 
-      await test.step('Response matches the Order contract', async () => {
+      // Act
+      const orderResponse = await test.step(
+        'Create an order of 2 items with the coupon',
+        () => api.createOrder(customer.token, orderRequest),
+      );
+      const productResponse = await test.step('Read the product back', () =>
+        api.getProduct(product.id),
+      );
+
+      // Assert
+      await test.step('Order is created and matches the Order contract', async () => {
+        expect(orderResponse.status, orderResponse.text).toBe(
+          http.HTTP_STATUS_CREATED,
+        );
         expect(
-          validateOrder(order),
+          validateOrder(orderResponse.data),
           JSON.stringify(validateOrder.errors, null, 2),
         ).toBe(true);
       });
 
       await test.step('Prices reflect the coupon', async () => {
         // toMatchObject checks the length of items too: exactly one line is expected
-        expect(order).toMatchObject(
-          orderExpectedProvider.getData('DEFAULT_ORDER_CREATE', {
-            userId: customer.id,
-            productId: product.id,
-            couponCode: coupon.code,
-          }),
-        );
+        expect(orderResponse.data).toMatchObject(expectedOrder);
       });
 
       await test.step('Stock of the product is reserved', async () => {
-        const response = await api.getProduct(product.id);
-        expect(response.status, response.text).toBe(http.HTTP_STATUS_OK);
-        const reserved = response.data;
+        expect(productResponse.status, productResponse.text).toBe(
+          http.HTTP_STATUS_OK,
+        );
         expect(
-          validateProduct(reserved),
+          validateProduct(productResponse.data),
           JSON.stringify(validateProduct.errors, null, 2),
         ).toBe(true);
-        expect(reserved.stock, '5 in stock minus 2 ordered').toBe(3);
+        expect(productResponse.data.stock, '5 in stock minus 2 ordered').toBe(3);
       });
     });
   },

@@ -55,7 +55,8 @@ If you need more patterns than the neighbours give, read
 - Page objects come from fixtures via DI (`loginPage`, `header` in `ui.fixture.ts`) — no `let pageObj` + `new` in `beforeEach`, no shared mutable state between tests
 - Prepare state through the API (`shop.api`, `shop.customer`) and drive only the behaviour under test through the UI
 - Layer boundary: code under `src/UI/**` never imports from `src/API/**`; what both need lives in `clients/` and `utils/` at the repo root. UI test data goes to `src/UI/data/`
-- `test.step()` wraps logical phases of multi-step scenarios (feeds the Allure and HTML reports)
+- Every test is Arrange, Act, Assert in this order, marked with `// Arrange`, `// Act`, `// Assert`: Arrange has the API fixture state and opening the page under test; Act has only the user actions under test (no `expect`); Assert has every `expect` and no click, fill or navigation, so a check that needs one gets its action in Act
+- `test.step()` wraps each action in Act and each group of checks in Assert of multi-step scenarios (feeds the Allure and HTML reports)
 - One behavior per test; each test runs in isolation and in parallel
 
 **Stability**
@@ -119,11 +120,15 @@ test.describe(
       loginPage,
       header,
     }) => {
-      await test.step('Open the login page and submit valid credentials', async () => {
-        await loginPage.navigate();
-        await loginPage.logIn(shop.customer.email, shop.customer.password);
-      });
+      // Arrange: the customer is seeded by the fixture, the login page is open
+      await test.step('Open the login page', () => loginPage.navigate());
 
+      // Act
+      await test.step('Submit valid credentials', () =>
+        loginPage.logIn(shop.customer.email, shop.customer.password),
+      );
+
+      // Assert
       await test.step('The header shows the logged-in customer', async () => {
         await expect(
           header.userEmail,
