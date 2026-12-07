@@ -72,6 +72,14 @@ jobs:
         working-directory: sdet-showcase
         run: sh scripts/report-site.sh fetch-history allure-history/history.jsonl
 
+      # Before the tests: a lint error fails the required check without starting orders-sut.
+      # --no-deps runs only the tests image; its layers are cached for the next step.
+      - name: Lint
+        working-directory: sdet-showcase
+        env:
+          COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
+        run: docker compose run --rm --no-deps tests pnpm lint
+
       - name: Run the tests against orders-sut
         id: tests
         working-directory: sdet-showcase
