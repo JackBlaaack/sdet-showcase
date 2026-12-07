@@ -114,7 +114,8 @@ echo "$FILES" | grep -P '[^\x00-\x7F]'
 ## Structure
 
 - [ ] `test.describe` by resource
-- [ ] `test.step()` wraps logical phases of multi-call scenarios
+- [ ] Arrange, Act, Assert in this order, marked with `// Arrange`, `// Act`, `// Assert`: no `expect` in Act, no request in Assert
+- [ ] `test.step()` wraps each call in Act and each group of checks in Assert of multi-call scenarios
 - [ ] `test.skip()` for feature flags only, `test.fixme()` for bugs
 - [ ] Tags: `@api`, `@e2e`|`@integration`, `@smoke`|`@regression`, `@{feature}`, `@allure.label.layer:api`
 - [ ] Relative imports end with `.js` (NodeNext)

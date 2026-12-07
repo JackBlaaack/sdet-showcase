@@ -55,13 +55,17 @@ test.describe(
   },
   () => {
     test('Order with a percent coupon is discounted', async ({ shop }) => {
+      // Arrange: the customer, product and coupon come from the fixture
       const { api, customer, product, coupon } = shop;
-
-      const response = await api.createOrder(customer.token, {
+      const orderRequest = {
         items: [{ productId: product.id, quantity: 2 }],
         couponCode: coupon.code,
-      });
+      };
 
+      // Act
+      const response = await api.createOrder(customer.token, orderRequest);
+
+      // Assert
       expect(response.status, response.text).toBe(http.HTTP_STATUS_CREATED);
       const order = response.data;
       expect(
@@ -74,12 +78,18 @@ test.describe(
 );
 ```
 
+Every test is Arrange, Act, Assert, in this order, marked with `// Arrange`, `// Act`, `// Assert`:
+
+- **Arrange**: the fixture, the request payload, the expected value. No request that the test checks.
+- **Act**: the calls under test and nothing else, no `expect`. Several calls go one after another, each in its own `test.step()`.
+- **Assert**: every `expect` of the test. Do not make another request here: if a check needs one (stock after an order), make it in Act.
+
 - `expect(response.status, response.text)` — the body becomes the failure message
 - `response.data` is the success body, `response.error` the error body; reading the wrong one throws, so assert the status first
 - `expect(value, 'why this matters')` — the custom message costs one string and
   saves the next person a debugging session
-- multi-call scenarios: wrap each phase in `test.step()` so the report reads
-  like a scenario, not a stack trace
+- multi-call scenarios: wrap each call in Act and each group of checks in Assert
+  in `test.step()` so the report reads like a scenario, not a stack trace
 
 ## File structure
 

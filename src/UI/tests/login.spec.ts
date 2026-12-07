@@ -11,11 +11,15 @@ test.describe(
       loginPage,
       header,
     }) => {
-      await test.step('Open the login page and submit valid credentials', async () => {
-        await loginPage.navigate();
-        await loginPage.logIn(shop.customer.email, shop.customer.password);
-      });
+      // Arrange: the customer is seeded by the fixture, the login page is open
+      await test.step('Open the login page', () => loginPage.navigate());
 
+      // Act
+      await test.step('Submit valid credentials', () =>
+        loginPage.logIn(shop.customer.email, shop.customer.password),
+      );
+
+      // Assert
       await test.step('The header shows the logged-in customer', async () => {
         await expect(
           header.userEmail,
