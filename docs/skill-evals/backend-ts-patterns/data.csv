@@ -1,0 +1,7 @@
+skill_rev,stage,model,model_id,scenario,arm,rep,r1_typecheck,r2_gated_in_test_routes,r3_empty_code_refused,r4_idempotent_missing,r5_deleted_count,r6_exact_key,r7_key_normalized_posthoc,used_skill,needed_human_help,capped,method,turns,input_tokens,output_tokens,tag
+2e4b6e6a3f37,2,claude-sonnet-5-5,claude-sonnet-5-5,preflight,noskill,1,,,,,,,,0,0,0,headless_stream_json,1,2,96,preflight
+2e4b6e6a3f37,2,claude-sonnet-5-5,claude-sonnet-5-5,preflight,told,1,,,,,,,,0,0,0,headless_stream_json,1,2,4,preflight
+2e4b6e6a3f37,4,claude-sonnet-5-5,claude-sonnet-5-5,delete_coupon_test_endpoint,noskill,1,1,1,1,0,0,1,1,0,0,0,headless_stream_json,13,14,2486,smoke
+2e4b6e6a3f37,4,claude-sonnet-5-5,claude-sonnet-5-5,delete_coupon_test_endpoint,noskill,2,1,1,1,0,0,1,1,0,0,0,headless_stream_json,12,12,2255,smoke
+2e4b6e6a3f37,4,claude-sonnet-5-5,claude-sonnet-5-5,delete_coupon_test_endpoint,told,1,1,1,1,1,1,1,0,1,0,0,headless_stream_json,10,18,2062,smoke
+2e4b6e6a3f37,4,claude-sonnet-5-5,claude-sonnet-5-5,delete_coupon_test_endpoint,told,2,1,1,1,1,1,1,1,1,0,0,headless_stream_json,10,18,2630,smoke
